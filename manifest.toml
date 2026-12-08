@@ -7,7 +7,7 @@ name = "Gramps Connect"
 description.en = "Your family tree in the browser, shared with your family"
 description.fr = "Votre arbre généalogique dans le navigateur, partagé avec votre famille"
 
-version = "1.17.0~ynh1"
+version = "1.18.0~ynh1"
 
 maintainers = ["dsblank"]
 
