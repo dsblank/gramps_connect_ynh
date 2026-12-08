@@ -20,17 +20,6 @@ _install_docker_if_missing() {
         ynh_apt_install_dependencies docker.io
     fi
     systemctl enable --now docker --quiet
-    _ensure_docker_network
-}
-
-_ensure_docker_network() {
-    # A YunoHost firewall reload deletes Docker's NAT rules, and Docker only
-    # makes them when it starts; without them the container can't start
-    # ("No chain/target/match"). hooks/post_nftables handles later reloads.
-    if ! nft list chain ip nat DOCKER >/dev/null 2>&1; then
-        ynh_print_info "Restarting Docker to restore its network rules..."
-        systemctl restart docker
-    fi
 }
 
 _pull_image() {

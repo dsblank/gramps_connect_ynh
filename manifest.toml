@@ -50,6 +50,9 @@ ram.runtime = "1G"
 [resources]
     [resources.system_user]
     # Owns the files in the data folder; the container runs as this user.
+    # allow_email gives it a mail account on YunoHost's own mail server,
+    # for password resets and invitations.
+    allow_email = true
 
     [resources.install_dir]
     # Holds only the container's settings file.

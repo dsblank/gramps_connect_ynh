@@ -9,9 +9,13 @@ Type=simple
 # The service itself runs as root because it drives Docker; inside the
 # container, the app runs as the __APP__ user (PUID/PGID in the env file).
 ExecStartPre=-/usr/bin/docker rm --force __APP__
+# --network host: the container shares the server's network, so it can
+# reach YunoHost's mail server on 127.0.0.1, and it doesn't depend on
+# Docker's own network rules, which a YunoHost firewall reload deletes.
+# The web server listens on 127.0.0.1 only (GUNICORN_BIND in the env file).
 ExecStart=/usr/bin/docker run --rm --name __APP__ \
     --env-file __INSTALL_DIR__/gramps-connect.env \
-    --publish 127.0.0.1:__PORT__:5000 \
+    --network host \
     --volume __DATA_DIR__:/data \
     --log-opt max-size=10m --log-opt max-file=2 \
     __IMAGE__

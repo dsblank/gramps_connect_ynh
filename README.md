@@ -19,7 +19,7 @@ YunoHost's app catalog**, so you install it from this address.
 
 ## What you need
 
-- **A YunoHost server** (version 12 or later), on an ordinary x86_64 PC or
+- **A YunoHost server** (version 12.1 or later), on an ordinary x86_64 PC or
   server, or on 64-bit ARM such as a Raspberry Pi 4 or 5.
 - **A domain or subdomain of its own**, such as `family.example.com`.
   Gramps Connect can't be installed under a path such as
@@ -102,14 +102,11 @@ sudo yunohost app upgrade gramps_connect -u https://github.com/dsblank/gramps_co
 
 Your trees and accounts stay as they are.
 
-## Good to know
+## Email
 
-- **Email isn't set up yet,** so password resets and invitations by email
-  don't work. [doc/ADMIN.md](doc/ADMIN.md) explains how to add mail
-  settings by hand.
-- **Reloading YunoHost's firewall restarts Docker,** which happens for
-  example when another app opens a port. Gramps Connect, and any other
-  Docker app on the server, is unavailable for about 20 seconds.
+Password resets and invitations by email go out through YunoHost's own
+mail server, from an address like `gramps_connect@family.example.com`.
+Nothing needs to be set up.
 
 ## Help
 

@@ -38,8 +38,6 @@ chown root:root "$install_dir/gramps-connect.env"
 #=================================================
 ynh_script_progression "Starting $app's systemd service..."
 
-_ensure_docker_network
-
 ynh_systemctl --service="$app" --action="start" --wait_until="Listening at" --log_path="/var/log/$app/$app.log"
 
 #=================================================

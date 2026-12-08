@@ -10,10 +10,10 @@ Gramps Connect runs from the official "tiny-host" image (`ghcr.io/dsblank/gramps
 
 YunoHost backups include the whole data folder. While the app is running, the backup also stores a consistent copy of each database, which restore puts back in place.
 
-### Firewall reloads restart Docker
-
-Reloading YunoHost's firewall (for example when another app opens a port) deletes Docker's network rules, which Docker only creates when it starts. This package restarts Docker after each firewall reload to put them back, so Gramps Connect, and any other Docker container on the server, is unavailable for about 20 seconds.
-
 ### Email
 
-Password resets and invitations by email aren't set up by this package yet. To add them, put the `GRAMPSWEB_EMAIL_*` settings (see the [Deploying guide](https://github.com/dsblank/gramps-connect/wiki/Deploying)) in `__INSTALL_DIR__/gramps-connect.env` and restart the service. Note that the container can't reach a mail server on `localhost`.
+Password resets and invitations are sent through YunoHost's own mail server, from `__APP__@__DOMAIN__`, using a mail account YunoHost made for the app. To send through another mail server instead, change the `GRAMPSWEB_EMAIL_*` settings in `__INSTALL_DIR__/gramps-connect.env` (see the [Deploying guide](https://github.com/dsblank/gramps-connect/wiki/Deploying)) and restart the service. An upgrade rewrites that file; YunoHost keeps a copy of your version and tells you.
+
+### Network
+
+The container shares the server's network rather than Docker's, and the web server inside it listens on `127.0.0.1` only, behind YunoHost's nginx. Because of that, reloading YunoHost's firewall doesn't affect it.
