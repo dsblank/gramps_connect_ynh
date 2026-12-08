@@ -1,4 +1,4 @@
-This package runs Gramps Connect in a **Docker container** (the official "tiny-host" image). If Docker isn't installed yet, Debian's `docker.io` package is installed with it; if your server already runs Docker (for example Docker CE), that one is used.
+This package runs Gramps Connect in a **Docker container**, and installs Docker if your server doesn't have it yet.
 
 Gramps Connect needs **a domain or subdomain of its own** (for example `family.example.com`): it can't be installed under a path such as `example.com/gramps`.
 
