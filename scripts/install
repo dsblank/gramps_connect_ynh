@@ -1,0 +1,55 @@
+#!/bin/bash
+
+#=================================================
+# IMPORT GENERIC HELPERS
+#=================================================
+
+source _common.sh
+source /usr/share/yunohost/helpers
+
+#=================================================
+# DOCKER AND THE IMAGE
+#=================================================
+ynh_script_progression "Installing Docker if needed..."
+
+_install_docker_if_missing
+
+ynh_script_progression "Downloading Gramps Connect (about 650 MB)..."
+
+_pull_image
+ynh_app_setting_set --key=image --value="$image"
+
+#=================================================
+# APP CONFIGURATION
+#=================================================
+ynh_script_progression "Adding $app's configuration..."
+
+_set_ids
+ynh_config_add --template="gramps-connect.env" --destination="$install_dir/gramps-connect.env"
+chmod 600 "$install_dir/gramps-connect.env"
+chown root:root "$install_dir/gramps-connect.env"
+
+#=================================================
+# SYSTEM CONFIGURATION
+#=================================================
+ynh_script_progression "Adding system configurations related to $app..."
+
+ynh_config_add_nginx
+
+mkdir -p "/var/log/$app"
+ynh_config_add_systemd
+yunohost service add "$app" --description="Gramps Connect family tree (Docker container)" --log="/var/log/$app/$app.log"
+ynh_config_add_logrotate
+
+#=================================================
+# START SYSTEMD SERVICE
+#=================================================
+ynh_script_progression "Starting $app's systemd service..."
+
+ynh_systemctl --service="$app" --action="start" --wait_until="Listening at" --log_path="/var/log/$app/$app.log"
+
+#=================================================
+# END OF SCRIPT
+#=================================================
+
+ynh_script_progression "Installation of $app completed"

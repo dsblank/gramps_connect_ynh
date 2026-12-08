@@ -1,0 +1,37 @@
+#!/bin/bash
+
+#=================================================
+# IMPORT GENERIC HELPERS
+#=================================================
+
+# Keep this path for calling _common.sh inside the execution's context of backup and restore scripts
+source ../settings/scripts/_common.sh
+source /usr/share/yunohost/helpers
+
+### The ynh_backup calls only declare what to back up; the core copies the
+### files after this script ends.
+
+#=================================================
+# THE DATA FOLDER
+#=================================================
+
+# Trees, accounts, photos, search index, the secret key. Not backed up in
+# the safety backup before an upgrade (the core skips the data folder
+# there), and not removed by "app remove" without --purge.
+ynh_print_info "Taking a consistent copy of the databases..."
+_snapshot_databases
+ynh_backup "$data_dir"
+
+#=================================================
+# SYSTEM CONFIGURATION
+#=================================================
+
+ynh_backup "/etc/nginx/conf.d/$domain.d/$app.conf"
+ynh_backup "/etc/systemd/system/$app.service"
+ynh_backup "/etc/logrotate.d/$app"
+
+#=================================================
+# END OF SCRIPT
+#=================================================
+
+ynh_print_info "Backup script completed for $app. (YunoHost will then actually copy those files to the archive)."

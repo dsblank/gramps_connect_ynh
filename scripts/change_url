@@ -1,0 +1,49 @@
+#!/bin/bash
+
+## Only the domain can change: the app needs a domain of its own.
+## The new one is in $domain, the old one in $old_domain.
+
+#=================================================
+# IMPORT GENERIC HELPERS
+#=================================================
+
+source _common.sh
+source /usr/share/yunohost/helpers
+
+#=================================================
+# STOP SYSTEMD SERVICE
+#=================================================
+ynh_script_progression "Stopping $app's systemd service..."
+
+ynh_systemctl --service="$app" --action="stop"
+
+#=================================================
+# MODIFY URL IN NGINX CONF
+#=================================================
+ynh_script_progression "Updating NGINX web server configuration..."
+
+ynh_config_change_url_nginx
+
+#=================================================
+# THE ADDRESS USED IN EMAILED LINKS
+#=================================================
+
+_set_ids
+ynh_config_add --template="gramps-connect.env" --destination="$install_dir/gramps-connect.env"
+chmod 600 "$install_dir/gramps-connect.env"
+chown root:root "$install_dir/gramps-connect.env"
+
+#=================================================
+# START SYSTEMD SERVICE
+#=================================================
+ynh_script_progression "Starting $app's systemd service..."
+
+_ensure_docker_network
+
+ynh_systemctl --service="$app" --action="start" --wait_until="Listening at" --log_path="/var/log/$app/$app.log"
+
+#=================================================
+# END OF SCRIPT
+#=================================================
+
+ynh_script_progression "Change of URL completed for $app"

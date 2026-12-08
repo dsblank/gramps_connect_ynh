@@ -1,0 +1,71 @@
+#!/bin/bash
+
+#=================================================
+# IMPORT GENERIC HELPERS
+#=================================================
+
+# Keep this path for calling _common.sh inside the execution's context of backup and restore scripts
+source ../settings/scripts/_common.sh
+source /usr/share/yunohost/helpers
+
+#=================================================
+# RESTORE THE DATA FOLDER
+#=================================================
+ynh_script_progression "Restoring the data folder..."
+
+ynh_restore "$data_dir"
+_apply_database_snapshot
+chown -R "$app:$app" "$data_dir"
+
+#=================================================
+# DOCKER AND THE IMAGE
+#=================================================
+ynh_script_progression "Installing Docker if needed..."
+
+_install_docker_if_missing
+
+ynh_script_progression "Downloading Gramps Connect (about 650 MB)..."
+
+_pull_image
+ynh_app_setting_set --key=image --value="$image"
+
+#=================================================
+# APP CONFIGURATION
+#=================================================
+ynh_script_progression "Adding $app's configuration..."
+
+# Written again rather than restored: the app's system user was just
+# created again and may have a different user id.
+_set_ids
+ynh_config_add --template="gramps-connect.env" --destination="$install_dir/gramps-connect.env"
+chmod 600 "$install_dir/gramps-connect.env"
+chown root:root "$install_dir/gramps-connect.env"
+
+#=================================================
+# RESTORE SYSTEM CONFIGURATION
+#=================================================
+ynh_script_progression "Restoring system configurations related to $app..."
+
+ynh_restore "/etc/nginx/conf.d/$domain.d/$app.conf"
+
+mkdir -p "/var/log/$app"
+ynh_restore "/etc/systemd/system/$app.service"
+systemctl daemon-reload
+systemctl enable "$app.service" --quiet
+yunohost service add "$app" --description="Gramps Connect family tree (Docker container)" --log="/var/log/$app/$app.log"
+
+ynh_restore "/etc/logrotate.d/$app"
+
+#=================================================
+# START THE APP
+#=================================================
+ynh_script_progression "Reloading NGINX web server and $app's service..."
+
+ynh_systemctl --service="$app" --action="start" --wait_until="Listening at" --log_path="/var/log/$app/$app.log"
+ynh_systemctl --service=nginx --action=reload
+
+#=================================================
+# END OF SCRIPT
+#=================================================
+
+ynh_script_progression "Restoration completed for $app"

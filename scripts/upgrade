@@ -1,0 +1,71 @@
+#!/bin/bash
+
+#=================================================
+# IMPORT GENERIC HELPERS
+#=================================================
+
+source _common.sh
+source /usr/share/yunohost/helpers
+
+### A safety backup is made by the core before this runs (without the data
+### folder, which upgrades leave alone).
+
+#=================================================
+# DOCKER AND THE NEW IMAGE
+#=================================================
+ynh_script_progression "Installing Docker if needed..."
+
+_install_docker_if_missing
+
+# Download before stopping, so the app is down only for the restart.
+ynh_script_progression "Downloading Gramps Connect (about 650 MB)..."
+
+_pull_image
+
+#=================================================
+# STOP SYSTEMD SERVICE
+#=================================================
+ynh_script_progression "Stopping $app's systemd service..."
+
+ynh_systemctl --service="$app" --action="stop"
+
+#=================================================
+# UPDATE CONFIGURATION
+#=================================================
+ynh_script_progression "Updating configuration..."
+
+_set_ids
+ynh_config_add --template="gramps-connect.env" --destination="$install_dir/gramps-connect.env"
+chmod 600 "$install_dir/gramps-connect.env"
+chown root:root "$install_dir/gramps-connect.env"
+
+ynh_config_add_nginx
+
+mkdir -p "/var/log/$app"
+ynh_config_add_systemd
+yunohost service add "$app" --description="Gramps Connect family tree (Docker container)" --log="/var/log/$app/$app.log"
+ynh_config_add_logrotate
+
+#=================================================
+# START SYSTEMD SERVICE
+#=================================================
+ynh_script_progression "Starting $app's systemd service..."
+
+ynh_systemctl --service="$app" --action="start" --wait_until="Listening at" --log_path="/var/log/$app/$app.log"
+
+#=================================================
+# REMOVE THE OLD IMAGE
+#=================================================
+
+old_image=$(ynh_app_setting_get --key=image)
+if [ -n "$old_image" ] && [ "$old_image" != "$image" ]; then
+    # Fails, harmlessly, while another instance still uses it.
+    docker rmi "$old_image" >/dev/null 2>&1 || true
+fi
+ynh_app_setting_set --key=image --value="$image"
+
+#=================================================
+# END OF SCRIPT
+#=================================================
+
+ynh_script_progression "Upgrade of $app completed"

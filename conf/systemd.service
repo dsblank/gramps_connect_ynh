@@ -1,0 +1,31 @@
+[Unit]
+Description=Gramps Connect (family tree), in a Docker container
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=simple
+# The service itself runs as root because it drives Docker; inside the
+# container, the app runs as the __APP__ user (PUID/PGID in the env file).
+ExecStartPre=-/usr/bin/docker rm --force __APP__
+ExecStart=/usr/bin/docker run --rm --name __APP__ \
+    --env-file __INSTALL_DIR__/gramps-connect.env \
+    --publish 127.0.0.1:__PORT__:5000 \
+    --volume __DATA_DIR__:/data \
+    --log-opt max-size=10m --log-opt max-file=2 \
+    __IMAGE__
+ExecStop=/usr/bin/docker stop --time 30 __APP__
+TimeoutStartSec=120
+TimeoutStopSec=45
+Restart=always
+RestartSec=5
+StandardOutput=append:/var/log/__APP__/__APP__.log
+StandardError=inherit
+
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

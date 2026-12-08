@@ -1,0 +1,9 @@
+#!/bin/bash
+# Runs each time YunoHost (re)starts nftables, e.g. on "yunohost firewall
+# reload". /etc/nftables.conf starts with "flush ruleset", which also deletes
+# the NAT rules Docker made when it started: the container then has no
+# outgoing network (no DNS, no email). Docker only makes those rules when it
+# starts, so restart it if they're gone. --no-block: don't hold up nftables.
+if systemctl is-active --quiet docker && ! nft list chain ip nat DOCKER >/dev/null 2>&1; then
+    systemctl --no-block restart docker
+fi
