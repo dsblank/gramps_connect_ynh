@@ -7,4 +7,4 @@ test_format = 1.0
     # The app needs a domain of its own, so there is no sub-path test, and
     # the defaults cover the rest.
 
-    test_upgrade_from.214069a.name = "Upgrade from 1.17.0~ynh1"
+    test_upgrade_from.214069a.name = "Upgrade from 1.31.0~ynh1"
