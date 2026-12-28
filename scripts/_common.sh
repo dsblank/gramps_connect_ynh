@@ -8,8 +8,8 @@
 # container with the web server, the background-job worker and SQLite.
 # To move to a new release, change the tag and digest together (and the
 # manifest's version).
-image_tag="tiny-host-1.18.0"
-image_digest="sha256:4a6d8509fb5955b6cca56dbd6d83f6f365665c374d80452f9f84b993fb40dc0e"
+image_tag="tiny-host-1.31.0"
+image_digest="sha256:bb710f11e06e9e8fd5f83b8c74002bdfe44b6923"
 image="ghcr.io/dsblank/gramps-connect:${image_tag}@${image_digest}"
 
 # Install Debian's Docker only if there is no Docker yet. A server that
