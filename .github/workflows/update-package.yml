@@ -1,0 +1,48 @@
+name: Update the package to the latest release
+
+# Once a week, and on demand: point the package at the latest Gramps
+# Connect release, if its tiny-host image is built.
+# .github/scripts/update-package.sh does the work and checks the result.
+#
+# Weekly rather than at every release, because each upgrade downloads about
+# 650 MB. For an urgent fix, run it by hand from the Actions tab. Nothing
+# changes on anyone's server until its owner runs the upgrade.
+#
+# Everything it reads is public, and it only writes to this repository, so
+# it needs no secrets.
+on:
+  schedule:
+    - cron: "41 5 * * 1"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version, e.g. 1.34.0 (default: the latest release)"
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-package
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Point the package at the release's image
+        id: update
+        env:
+          VERSION: ${{ inputs.version }}
+        run: .github/scripts/update-package.sh
+
+      - name: Commit
+        if: steps.update.outputs.version != ''
+        env:
+          NEW_VERSION: ${{ steps.update.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Gramps Connect $NEW_VERSION"
+          git push

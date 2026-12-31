@@ -8,22 +8,33 @@
 # container with the web server, the background-job worker and SQLite.
 # To move to a new release, change the tag and digest together (and the
 # manifest's version).
-image_tag="tiny-host-1.18.0"
-image_digest="sha256:4a6d8509fb5955b6cca56dbd6d83f6f365665c374d80452f9f84b993fb40dc0e"
+image_tag="tiny-host-1.34.0"
+image_digest="sha256:03ac5681e2f59591e15aad1ef43c3e943ce0c2daa13743b42c9591790d770e57"
 image="ghcr.io/dsblank/gramps-connect:${image_tag}@${image_digest}"
 
 # Install Debian's Docker only if there is no Docker yet. A server that
 # already runs Docker (for example Docker CE from docker.com) keeps its
 # own: Debian's docker.io package conflicts with docker-ce.
+# If Debian's Docker is already there, still record that this app needs it:
+# otherwise removing the app that first installed it (such as another copy
+# of Gramps Connect) would remove Docker from under this one.
 _install_docker_if_missing() {
-    if ! command -v docker >/dev/null 2>&1; then
+    if ! command -v docker >/dev/null 2>&1 ||
+        dpkg-query --show --showformat='${db:Status-Status}' docker.io 2>/dev/null | grep -qx installed; then
         ynh_apt_install_dependencies docker.io
     fi
     systemctl enable --now docker --quiet
 }
 
+# Tries a few times, so that a short network problem doesn't fail a whole
+# install, upgrade or restore.
 _pull_image() {
-    docker pull --quiet "$image" >/dev/null
+    local try
+    for try in 1 2 3; do
+        docker pull --quiet "$image" >/dev/null && return 0
+        [ "$try" = 3 ] || sleep 10
+    done
+    return 1
 }
 
 # The container runs as the app's system user, so the files it writes in
