@@ -93,8 +93,20 @@ mistake by you or a relative doesn't need a backup to fix.
 
 ## Updates
 
-Because the app isn't from YunoHost's catalog, YunoHost doesn't offer its
-updates by itself. To update to the newest package, run:
+This package moves to the newest Gramps Connect release about once a week.
+Nothing changes on your server until you upgrade, and because the app isn't
+from YunoHost's catalog, YunoHost doesn't tell you when there is a newer
+version.
+
+**Make a full backup first.** YunoHost makes a safety backup before every
+upgrade, but that one leaves out your trees, accounts and photos. This one
+includes them:
+
+```
+sudo yunohost backup create --apps gramps_connect
+```
+
+Then upgrade, which downloads about 650 MB:
 
 ```
 sudo yunohost app upgrade gramps_connect -u https://github.com/dsblank/gramps_connect_ynh

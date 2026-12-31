@@ -4,11 +4,17 @@ Everything Gramps Connect keeps (trees, accounts, photos, the search index and i
 
 ### Docker
 
-Gramps Connect runs from the official "tiny-host" image (`ghcr.io/dsblank/gramps-connect`), which has the web server, the background worker and its databases in one container. If the server had no Docker, this package installed Debian's `docker.io` package, and removing the app removes it again. If Docker was already there (for example Docker CE from docker.com), that one is used and left alone.
+Gramps Connect runs from the official "tiny-host" image (`ghcr.io/dsblank/gramps-connect`), which has the web server, the background worker and its databases in one container. If the server had no Docker, this package installed Debian's `docker.io` package, and removing the app removes it again, along with anything else you run in that Docker, unless another YunoHost app needs it too. If Docker was already there (for example Docker CE from docker.com), that one is used and left alone.
 
 ### Backups
 
 YunoHost backups include the whole data folder. While the app is running, the backup also stores a consistent copy of each database, which restore puts back in place.
+
+The safety backup YunoHost makes by itself before an upgrade is different: it leaves out the data folder, so it has **no trees, accounts or photos**. Make a full backup yourself before upgrading:
+
+```
+sudo yunohost backup create --apps __APP__
+```
 
 ### Email
 
